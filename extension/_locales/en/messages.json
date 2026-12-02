@@ -1,0 +1,173 @@
+{
+  "appName": {
+    "message": "Conformance Helper"
+  },
+  "appDesc": {
+    "message": "Unofficial helper for the Open Finance Brasil conformance suite: decoded JWTs, cURL export, step timeline, alerts, auto-continue."
+  },
+  "copied": {
+    "message": "copied ✓"
+  },
+  "failed": {
+    "message": "failed"
+  },
+  "jwtRaw": {
+    "message": "Show raw JWT"
+  },
+  "jwtDecoded": {
+    "message": "Show decoded"
+  },
+  "copyJson": {
+    "message": "Copy JSON"
+  },
+  "copyJwt": {
+    "message": "Copy JWT"
+  },
+  "curlFull": {
+    "message": "Full cURL"
+  },
+  "fapiId": {
+    "message": "fapi-id"
+  },
+  "stepsSummary": {
+    "message": "$1 steps · ✓$2 ✗$3 ⚠$4"
+  },
+  "histSummary": {
+    "message": "History: ✓$1 ✗$2 ⚠$3 ▶$4 · $5 missing"
+  },
+  "histNoPlan": {
+    "message": "History (no plan)"
+  },
+  "onlyFailMissing": {
+    "message": "only failures and missing"
+  },
+  "onlyFailWarn": {
+    "message": "only failures/warnings"
+  },
+  "filterSteps": {
+    "message": "Filter steps…"
+  },
+  "continueNow": {
+    "message": "Continue now"
+  },
+  "toEnd": {
+    "message": "End"
+  },
+  "toTop": {
+    "message": "Top"
+  },
+  "openBlocks": {
+    "message": "Open blocks"
+  },
+  "closeBlocks": {
+    "message": "Close blocks"
+  },
+  "autoOpenBlocks": {
+    "message": "Open blocks automatically"
+  },
+  "followEnd": {
+    "message": "Follow the end"
+  },
+  "autoContinue": {
+    "message": "Auto-continue"
+  },
+  "autoProceed": {
+    "message": "Auto-open \"Proceed with test\" in a new tab"
+  },
+  "stopTest": {
+    "message": "Stop test"
+  },
+  "stopConfirm": {
+    "message": "Stop this test? It will be marked as interrupted."
+  },
+  "stopFailed": {
+    "message": "Could not stop: $1"
+  },
+  "copyCpf": {
+    "message": "Copy CPF  $1"
+  },
+  "copyConfig": {
+    "message": "Copy config (JSON)"
+  },
+  "starting": {
+    "message": "Starting…"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeToLight": {
+    "message": "Back to light mode"
+  },
+  "themeToDark": {
+    "message": "Enable dark mode"
+  },
+  "planDone": {
+    "message": "Plan completed"
+  },
+  "noNextTest": {
+    "message": "There is no next test in this plan."
+  },
+  "httpPlan": {
+    "message": "HTTP $1 reading the plan"
+  },
+  "httpStart": {
+    "message": "HTTP $1 starting the next test"
+  },
+  "notContinued": {
+    "message": "Did not continue: $1"
+  },
+  "needsYou": {
+    "message": "Test needs you"
+  },
+  "interrupted": {
+    "message": "Test interrupted"
+  },
+  "finished": {
+    "message": "Test finished"
+  },
+  "autoOff": {
+    "message": "Auto-continue turned off"
+  },
+  "proceedOpened": {
+    "message": "Test link opened in a new tab"
+  },
+  "monitorStopped": {
+    "message": "Monitor stopped"
+  },
+  "sessionExpired": {
+    "message": "Session expired or offline."
+  },
+  "sessionExpiredStopped": {
+    "message": "Session expired or offline — monitor stopped"
+  },
+  "httpRetry": {
+    "message": "HTTP error $1 — retrying"
+  },
+  "stRunning": {
+    "message": "Running"
+  },
+  "stNeedsUser": {
+    "message": "Needs you"
+  },
+  "stFinished": {
+    "message": "Finished $1"
+  },
+  "stInterrupted": {
+    "message": "Interrupted $1"
+  },
+  "rInterrupted": {
+    "message": "test interrupted"
+  },
+  "rRunning": {
+    "message": "test still running"
+  },
+  "rResult": {
+    "message": "result $1"
+  },
+  "rImage": {
+    "message": "image required"
+  }
+}

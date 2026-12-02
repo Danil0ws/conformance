@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "default_locale": "en",
+  "name": "__MSG_appName__",
+  "version": "1.0.0",
+  "description": "__MSG_appDesc__",
+  "homepage_url": "https://github.com/Danil0ws/conformance",
+  "minimum_chrome_version": "105",
+  "permissions": [
+    "notifications",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://web.conformance.directory.openbankingbrasil.org.br/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.conformance.directory.openbankingbrasil.org.br/*"
+      ],
+      "js": [
+        "src/i18n.js",
+        "src/theme.js"
+      ],
+      "css": [
+        "src/dark.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://web.conformance.directory.openbankingbrasil.org.br/log-detail.html*"
+      ],
+      "js": [
+        "src/i18n.js",
+        "src/jwt.js",
+        "src/json.js",
+        "src/text.js",
+        "src/curl.js",
+        "src/state.js",
+        "src/monitor.js",
+        "src/log-page.js"
+      ],
+      "css": [
+        "src/panel.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

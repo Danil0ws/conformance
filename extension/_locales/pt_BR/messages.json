@@ -1,0 +1,173 @@
+{
+  "appName": {
+    "message": "Conformance Helper"
+  },
+  "appDesc": {
+    "message": "Auxiliar não oficial para a suite de conformance Open Finance Brasil: JWT decodificado, cURL, linha do tempo, avisos e auto-avanço."
+  },
+  "copied": {
+    "message": "copiado ✓"
+  },
+  "failed": {
+    "message": "falhou"
+  },
+  "jwtRaw": {
+    "message": "Ver JWT cru"
+  },
+  "jwtDecoded": {
+    "message": "Ver decodificado"
+  },
+  "copyJson": {
+    "message": "Copiar JSON"
+  },
+  "copyJwt": {
+    "message": "Copiar JWT"
+  },
+  "curlFull": {
+    "message": "cURL completo"
+  },
+  "fapiId": {
+    "message": "fapi-id"
+  },
+  "stepsSummary": {
+    "message": "$1 steps · ✓$2 ✗$3 ⚠$4"
+  },
+  "histSummary": {
+    "message": "Histórico: ✓$1 ✗$2 ⚠$3 ▶$4 · faltam $5"
+  },
+  "histNoPlan": {
+    "message": "Histórico (sem plano)"
+  },
+  "onlyFailMissing": {
+    "message": "só falhas e faltas"
+  },
+  "onlyFailWarn": {
+    "message": "só falhas/avisos"
+  },
+  "filterSteps": {
+    "message": "Filtrar steps…"
+  },
+  "continueNow": {
+    "message": "Continuar agora"
+  },
+  "toEnd": {
+    "message": "Fim"
+  },
+  "toTop": {
+    "message": "Topo"
+  },
+  "openBlocks": {
+    "message": "Abrir blocos"
+  },
+  "closeBlocks": {
+    "message": "Fechar blocos"
+  },
+  "autoOpenBlocks": {
+    "message": "Abrir blocos automaticamente"
+  },
+  "followEnd": {
+    "message": "Acompanhar o fim"
+  },
+  "autoContinue": {
+    "message": "Auto-continuar"
+  },
+  "autoProceed": {
+    "message": "Abrir \"Proceed with test\" sozinho em nova guia"
+  },
+  "stopTest": {
+    "message": "Parar teste"
+  },
+  "stopConfirm": {
+    "message": "Parar este teste? Ele será marcado como interrompido."
+  },
+  "stopFailed": {
+    "message": "Não parou: $1"
+  },
+  "copyCpf": {
+    "message": "Copiar CPF  $1"
+  },
+  "copyConfig": {
+    "message": "Copiar config (JSON)"
+  },
+  "starting": {
+    "message": "Iniciando…"
+  },
+  "themeDark": {
+    "message": "Escuro"
+  },
+  "themeLight": {
+    "message": "Claro"
+  },
+  "themeToLight": {
+    "message": "Voltar ao modo claro"
+  },
+  "themeToDark": {
+    "message": "Ativar modo escuro"
+  },
+  "planDone": {
+    "message": "Plano concluído"
+  },
+  "noNextTest": {
+    "message": "Não há próximo teste neste plano."
+  },
+  "httpPlan": {
+    "message": "HTTP $1 ao ler o plano"
+  },
+  "httpStart": {
+    "message": "HTTP $1 ao iniciar o próximo teste"
+  },
+  "notContinued": {
+    "message": "Não continuou: $1"
+  },
+  "needsYou": {
+    "message": "Teste precisa de você"
+  },
+  "interrupted": {
+    "message": "Teste interrompido"
+  },
+  "finished": {
+    "message": "Teste finalizado"
+  },
+  "autoOff": {
+    "message": "Auto-continuar desligado"
+  },
+  "proceedOpened": {
+    "message": "Link do teste aberto em nova guia"
+  },
+  "monitorStopped": {
+    "message": "Monitor parado"
+  },
+  "sessionExpired": {
+    "message": "Sessão expirada ou sem rede."
+  },
+  "sessionExpiredStopped": {
+    "message": "Sessão expirada ou sem rede — monitor parado"
+  },
+  "httpRetry": {
+    "message": "Erro HTTP $1 — tentando de novo"
+  },
+  "stRunning": {
+    "message": "Em execução"
+  },
+  "stNeedsUser": {
+    "message": "Precisa de você"
+  },
+  "stFinished": {
+    "message": "Finalizado $1"
+  },
+  "stInterrupted": {
+    "message": "Interrompido $1"
+  },
+  "rInterrupted": {
+    "message": "teste interrompido"
+  },
+  "rRunning": {
+    "message": "teste ainda em andamento"
+  },
+  "rResult": {
+    "message": "resultado $1"
+  },
+  "rImage": {
+    "message": "imagem necessária"
+  }
+}

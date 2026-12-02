@@ -1,0 +1,13 @@
+{
+  "name": "conformance-helper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome extension (MV3) that helps with Open Finance Brasil conformance suite tests.",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Danil0ws/conformance.git", "directory": "extension" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "build": "npm test && node scripts/build.mjs"
+  }
+}
