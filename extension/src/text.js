@@ -11,6 +11,17 @@
     return [...ids];
   };
 
+  // Ids de consentimento nos corpos JSON do log (também quando o JSON vem escapado dentro de outra string).
+  CH.RESOURCE_IDS = ["consentId", "recurringConsentId", "enrollmentId"];
+  CH.extractResourceIds = function (text) {
+    const out = {};
+    for (const k of CH.RESOURCE_IDS) {
+      const re = new RegExp(`\\\\?"${k}\\\\?"\\s*:\\s*\\\\?"([^"\\\\\\s]+)`, "g");
+      out[k] = [...new Set([...String(text || "").matchAll(re)].map((m) => m[1]))];
+    }
+    return out;
+  };
+
   CH.matchEntries = function (entries, query) {
     const words = CH.normalize(query).split(/\s+/).filter(Boolean);
     if (!words.length) return [];

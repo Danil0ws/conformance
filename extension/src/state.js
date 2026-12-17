@@ -39,7 +39,7 @@
     return { testModule: n.testModule, variant: n.variant || null };
   };
 
-  // records: { [infoKey]: { logId, kind, result } } -> uma linha por módulo do plano
+  // records: { [infoKey]: { logId, kind, result, ts, fapi? } } -> uma linha por módulo do plano
   CH.historyRows = function (plan, records) {
     const counts = { passed: 0, failed: 0, warning: 0, running: 0, pending: 0 };
     const rows = plan.modules.map((m) => {
@@ -50,7 +50,7 @@
         else state = r.kind === "interrupted" ? "failed" : "running";
       }
       counts[state]++;
-      return { testModule: m.testModule, variant: m.variant || null, state, result: r && r.result, logId: r && r.logId };
+      return { testModule: m.testModule, variant: m.variant || null, state, result: r && r.result, logId: r && r.logId, ts: r && r.ts, fapi: (r && r.fapi) || [] };
     });
     return { rows, counts };
   };

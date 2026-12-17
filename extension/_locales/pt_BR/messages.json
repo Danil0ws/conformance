@@ -50,6 +50,12 @@
   "continueNow": {
     "message": "Continuar agora"
   },
+  "browserInteraction": {
+    "message": "Browser Interaction"
+  },
+  "browserInteractionQrWarning": {
+    "message": "QR Code: se o botão 'Proceed with test' for clicado depois do redirecionamento do QR Code, o módulo retornará erro."
+  },
   "toEnd": {
     "message": "Fim"
   },
@@ -76,6 +82,21 @@
   },
   "stopTest": {
     "message": "Parar teste"
+  },
+  "repeatTest": {
+    "message": "Repetar teste"
+  },
+  "repeatStarting": {
+    "message": "Criando uma cópia deste teste…"
+  },
+  "repeatFailed": {
+    "message": "Falha ao repetir teste: $1"
+  },
+  "nextPollIn": {
+    "message": "Próxima verificação em $1"
+  },
+  "chronoTimeBased": {
+    "message": "Contagem regressiva baseada no tempo até a próxima verificação; funciona durante sleep da suite (não é sleep)."
   },
   "stopConfirm": {
     "message": "Parar este teste? Ele será marcado como interrompido."
@@ -169,5 +190,89 @@
   },
   "rImage": {
     "message": "imagem necessária"
+  },
+  "hint_dcrLeftover_t": {
+    "message": "Cliente DCR remanescente"
+  },
+  "hint_dcrLeftover_d": {
+    "message": "Já existe um client_id para este software statement: o DELETE de um módulo DCR anterior foi recusado. Veja qual módulo teve o DELETE falho, corrija e apague o cliente manualmente pelo SoftwareStatementID."
+  },
+  "hint_stateMissing_t": {
+    "message": "Redirect perdeu os parâmetros"
+  },
+  "hint_stateMissing_d": {
+    "message": "O retorno do servidor de autorização perdeu os parâmetros porque o navegador não tinha sessão no FVP. Faça login no FVP no próprio navegador que conclui a jornada (ex.: o padrão do celular) antes de ler o QR Code."
+  },
+  "hint_fragmentEmpty_t": {
+    "message": "Fragmento vazio: login do FVP perdido"
+  },
+  "hint_fragmentEmpty_d": {
+    "message": "O fragmento da URL (após #) nunca chega ao servidor; o gateway forçou login e o descartou. Faça login no FVP no navegador que conclui a jornada logo antes do teste; o login dura 10 minutos."
+  },
+  "hint_interruptedTest_t": {
+    "message": "Interrompido: veja a 1ª falha"
+  },
+  "hint_interruptedTest_d": {
+    "message": "Ou o FVP achou uma falha bloqueante (veja o primeiro step com falha) ou o teste foi parado à mão. Use o x-fapi-interaction-id para rastrear o erro no detentor."
+  },
+  "rootCause": {
+    "message": "Provável causa raiz"
+  },
+  "cleanupEffect": {
+    "message": "Provável efeito da primeira falha"
+  },
+  "evidenceCopy": {
+    "message": "Copiar evidência"
+  },
+  "evidenceTitle": {
+    "message": "Evidência de conformance"
+  },
+  "evidenceModule": {
+    "message": "Módulo"
+  },
+  "evidenceResult": {
+    "message": "Resultado"
+  },
+  "evidenceTime": {
+    "message": "Hora (UTC)"
+  },
+  "evidenceFapi": {
+    "message": "fapi-id das falhas"
+  },
+  "evidenceNone": {
+    "message": "—"
+  },
+  "cfgIssues": {
+    "message": "Config: $1 problema(s)"
+  },
+  "cfg_browser_not_array": {
+    "message": "\"browser\" deve ser uma lista de objetos."
+  },
+  "cfg_entry_match": {
+    "message": "Cada item de \"browser\" precisa de \"match\" (padrão de URL) em texto."
+  },
+  "cfg_entry_tasks": {
+    "message": "Cada item de \"browser\" precisa de uma lista \"tasks\"."
+  },
+  "cfg_task_name": {
+    "message": "Cada task precisa de um nome em \"task\"."
+  },
+  "cfg_command_shape": {
+    "message": "Comandos devem ser listas como [\"click\", \"id\", \"x\"]."
+  },
+  "cfg_command_type": {
+    "message": "Tipo de comando desconhecido (conhecidos: text, click); os não documentados ainda podem funcionar."
+  },
+  "cfg_command_selector": {
+    "message": "O seletor deve ser id, name, xpath, css ou class."
+  },
+  "cfg_text_value": {
+    "message": "Um comando \"text\" precisa do texto a digitar como 4º item."
+  },
+  "cfg_no_verify_task": {
+    "message": "A última task não deve ter \"commands\" (task de verificação); sem ela os testes podem falhar aleatoriamente."
+  },
+  "copyId": {
+    "message": "Copiar $1  $2"
   }
 }

@@ -11,11 +11,22 @@
     }
   }
 
-  // Mesma condição do isPendingInteraction() da suite.
+  // Mesma condição do isPendingInteraction() da suite + QR/Browser API da Raidiam.
   function pendingFromDom(status) {
     if (status === "INTERRUPTED") return false;
     const d = root.document;
-    return !!d.querySelector("#runningTestBrowser .visitBtn") || !!d.querySelector("#startBtn.show");
+    return (
+      !!d.querySelector("#runningTestBrowser .visitBtn") ||
+      !!d.querySelector("#runningTestBrowser .visitBrowserApiBtn") ||
+      !!d.querySelector("#runningTestBrowser .qr") ||
+      !!d.querySelector("#startBtn.show")
+    );
+  }
+
+  // QR Code (`show_qr_code` + `.qr`): o redirecionamento do QR já conclui a interação;
+  // clicar "Proceed with test" depois retorna erro. Não auto-clicar aqui.
+  function qrCodePending() {
+    return !!root.document.querySelector("#runningTestBrowser .qr");
   }
 
   const uploadRequiredFromDom = () =>
@@ -23,7 +34,7 @@
 
   const store = {
     get: (k) => new Promise((r) => chrome.storage.local.get(k, (o) => r(o[k]))),
-    set: (k, v) => chrome.storage.local.set({ [k]: v }),
+    set: (k, v) => new Promise((r) => chrome.storage.local.set({ [k]: v }, r)),
   };
 
   CH.startMonitor = function ({ logId }) {
@@ -32,6 +43,7 @@
     let timer;
     let lastInfo = null;
     let plan = null;
+    let lastC = null;
 
     // Histórico por plano. Um log antigo e já finalizado, aberto depois, não sobrescreve
     // o registro de outra execução do mesmo teste.
@@ -41,16 +53,41 @@
       const k = CH.infoKey(plan, info);
       const live = c.kind === "running" || c.kind === "needs-user";
       if (!recs[k] || recs[k].logId === logId || live) {
-        recs[k] = { logId, kind: live ? "running" : c.kind, result: c.result, ts: Date.now() };
-        store.set(hk, recs);
+        const kind = live ? "running" : c.kind;
+        const prev = recs[k];
+        const rec = { logId, kind, result: c.result, ts: prev && prev.logId === logId && prev.kind === kind ? prev.ts : Date.now() };
+        // ids de falha só para quem terminou sem PASSED (evidência)
+        if (!live && c.result !== "PASSED") rec.fapi = CH.panel.failedFapiIds();
+        recs[k] = rec;
+        await store.set(hk, recs);
       }
       CH.panel.setHistory(CH.historyRows(plan, recs));
     }
 
+    // Refresca o registro deste log a partir do DOM atual e devolve o Markdown do plano.
+    async function exportEvidence() {
+      if (!plan || !lastInfo || !lastC) return null;
+      await saveHistory(lastC, lastInfo);
+      const recs = (await store.get(`hist:${lastInfo.planId}`)) || {};
+      const { rows, counts } = CH.historyRows(plan, recs);
+      const L = { title: t("evidenceTitle"), module: t("evidenceModule"), result: t("evidenceResult"), time: t("evidenceTime"), fapi: t("evidenceFapi"), none: t("evidenceNone") };
+      return CH.evidenceMarkdown({ planName: plan.planName || lastInfo.planId, rows, counts, generatedAt: new Date() }, L);
+    }
+
     const stop = (text) => {
       clearTimeout(timer);
+      CH.panel.setNextPoll(null);
       CH.panel.setStatus(text, "fail");
     };
+
+    // Cronômetro baseado em tempo real (Date.now), não em contagem de setTimeout:
+    // em testes "sleep" / abas em segundo plano, mostra o tempo restante até a próxima verificação.
+    function scheduleTick(delay = POLL_MS) {
+      clearTimeout(timer);
+      const at = Date.now() + delay;
+      timer = setTimeout(tick, delay);
+      CH.panel.setNextPoll(at);
+    }
 
     async function advance() {
       const info = lastInfo;
@@ -79,6 +116,35 @@
       return "navigated";
     }
 
+    // Repeat test: usa o reloadBtn nativo quando existe; senão recria via POST /api/runner e navega para o novo id.
+    async function repeatTest() {
+      const nativeRepeat = root.document.getElementById("reloadBtn");
+      if (nativeRepeat) {
+        nativeRepeat.click();
+        return;
+      }
+      const info = lastInfo;
+      if (!info) return;
+      const qs = new URLSearchParams({ test: info.testName });
+      if (info.planId) qs.set("plan", info.planId);
+      if (info.variant) qs.set("variant", JSON.stringify(info.variant));
+      const body = info.planId ? undefined : JSON.stringify(info.config || {});
+      CH.panel.setStatus(t("repeatStarting"), "run");
+      try {
+        const r = await fetch(`/api/runner?${qs}`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body,
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const out = await r.json();
+        root.location.assign(root.location.href.replace(logId, out.id));
+      } catch (e) {
+        CH.panel.setStatus(t("repeatFailed", e.message), "fail");
+      }
+    }
+
     async function stopTest() {
       if (!root.confirm(t("stopConfirm"))) return;
       try {
@@ -95,6 +161,8 @@
     // servidor), mas pela extensão, que não é barrada como pop-up. Só GET; POST fica manual.
     // sessionStorage evita reabrir a mesma URL se a página for recarregada.
     async function autoProceed() {
+      // QR Code: não clicar "Proceed with test" depois do QR; deixe o callback concluir.
+      if (qrCodePending()) return;
       const b = root.document.querySelector("#runningTestBrowser .visitBtn");
       const url = b && b.dataset.url;
       const k = `ch-visit:${logId}`;
@@ -146,7 +214,7 @@
         if (r.status === 401) throw new Error("401");
         if (!r.ok) {
           CH.panel.setStatus(t("httpRetry", r.status));
-          timer = setTimeout(tick, POLL_MS);
+          scheduleTick(POLL_MS);
           return;
         }
         info = await r.json();
@@ -161,14 +229,17 @@
         CH.panel.setAuto(autoOn);
         CH.panel.setAutoHandler(setAuto);
         const res = (info.config && info.config.resource) || {};
+        CH.panel.setRepeat(repeatTest);
         CH.panel.setCpf(res.loggedUserIdentification || res.brazilCpf);
         CH.panel.setConfig(info.config);
+        CH.panel.setConfigIssues(CH.checkBrowserConfig(info.config));
         try {
           const pr = info.planId && (await fetch(`/api/plan/${info.planId}`, { credentials: "include" }));
           if (pr && pr.ok) plan = await pr.json();
         } catch {
           // sem plano: o histórico fica indisponível, o resto segue
         }
+        if (plan) CH.panel.setExport(exportEvidence);
       }
       lastInfo = info;
 
@@ -179,7 +250,7 @@
       if (start && autoOn && sessionStorage.getItem("ch-auto-nav") === "1") {
         sessionStorage.removeItem("ch-auto-nav");
         start.click();
-        timer = setTimeout(tick, POLL_MS);
+        scheduleTick(POLL_MS);
         return;
       }
 
@@ -199,6 +270,7 @@
         c.kind === "running" ? "run" : c.kind === "needs-user" ? "warn" : c.kind === "interrupted" || c.result === "FAILED" ? "fail" : c.result === "PASSED" ? "ok" : "warn";
       CH.panel.setStatus(label.trim(), tone, info.testName || "");
       CH.panel.setStop(c.kind === "running" || c.kind === "needs-user" ? stopTest : null);
+      CH.panel.setBrowserInteraction(pendingFromDom(info.status));
 
       if (first) {
         // Só registra; em log já finalizado oferece ação manual, nunca avança sozinho.
@@ -206,14 +278,17 @@
       } else if (c.kind !== prevKind) {
         onTransition(c.kind, info);
       }
+      lastC = c;
       if (plan && (first || c.kind !== prevKind)) await saveHistory(c, info);
       prevKind = c.kind;
 
       if (c.kind === "finished" || c.kind === "interrupted") {
         sessionStorage.removeItem("ch-auto-nav");
+        clearTimeout(timer);
+        CH.panel.setNextPoll(null);
         return; // estado final: encerra o polling
       }
-      timer = setTimeout(tick, POLL_MS);
+      scheduleTick(POLL_MS);
     }
 
     tick();

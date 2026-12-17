@@ -132,3 +132,205 @@ html.ch-dark .ch-j-pun { color: #8b95a1; }
 
 #ch-panel .ch-stop { width: 100%; margin: 0; padding: 7px 10px; background: #dc2626; border-color: #dc2626; color: #fff; font-size: 13px; }
 #ch-panel .ch-stop:hover { background: #b91c1c; }
+
+/* dicas de diagnóstico, causa raiz e efeito */
+.ch-hint { display: inline-block; margin: 0 4px 2px 0; padding: 2px 8px; border-radius: 10px; background: #fef9c3; border: 1px solid #fde68a; color: #854d0e; font: 500 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; cursor: help; }
+.ch-hint i { margin-right: 3px; }
+#ch-panel .ch-hint-ico { flex: none; font-size: 11px; }
+#ch-panel .ch-root { box-shadow: inset 0 0 0 1px #dc2626; font-weight: 600; }
+#ch-panel .ch-effect { opacity: .55; }
+html.ch-dark .ch-hint { background: #3b3410; border-color: #6b5a14; color: #fde68a; }
+#ch-panel .ch-chip-fail { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+#ch-panel .ch-chip-fail:hover { background: #fee2e2; }
+#ch-panel .ch-chip-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+#ch-panel .ch-chip-warn:hover { background: #fef3c7; }
+#ch-panel .ch-idchip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ============================================================
+   UX: organização e padronização (sem cortar/sobrepor botões)
+   ============================================================ */
+
+/* Painel inteiro nunca corta conteúdo; scroll só no container principal. */
+#ch-panel {
+  max-height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Corpo em coluna flexível com espaçamento uniforme.
+   `.ch-tools` = corpo do painel (status + ações + navegação + switches + histórico).
+   Sem altura fixa / max-height / overflow:hidden nos sub-containers. */
+#ch-panel .ch-tools {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 0 14px 12px;
+}
+#ch-panel .ch-tools > * { margin: 0; min-width: 0; }
+
+/* Grupos de ações em coluna, largura total, sem cortar o último botão. */
+#ch-panel .ch-stop,
+#ch-panel .ch-repeat,
+#ch-panel .ch-cont,
+#ch-panel .ch-chip,
+#ch-panel .ch-idchip {
+  width: 100%;
+  height: auto;
+  min-height: 34px;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#ch-panel .ch-chip { white-space: pre-wrap; }
+
+/* `.ch-idchip` mantém uma linha, mas sem cortar o botão inteiro. */
+#ch-panel .ch-idchip { white-space: nowrap; }
+
+/* Navegação 2x2, espaçamento consistente. */
+#ch-panel .ch-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#ch-panel .ch-seg .ch-btn { flex: initial; width: 100%; margin: 0; }
+
+/* Switches: linha inteira, label à esquerda, toggle à direita, gap uniforme. */
+#ch-panel .ch-switch {
+  width: 100%;
+  margin: 0;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 1.35;
+}
+#ch-panel .ch-switch .ch-sw-label { flex: 1 1 auto; min-width: 0; }
+#ch-panel .ch-switch .ch-track { order: 2; }
+
+/* Área de botões nunca com altura fixa/overflow escondido. */
+#ch-panel .ch-tools .ch-seg,
+#ch-panel .ch-tools .ch-switch,
+#ch-panel .ch-tools .ch-hist { height: auto; max-height: none; overflow: visible; }
+
+/* ----------------------------------------------------------------
+   Botão injetado na linha de log (Conformance Suite):
+   inline + horizontal + compacto, mesma escala dos badges nativos.
+   ---------------------------------------------------------------- */
+.labelCollection {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.labelCollection > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+.labelCollection .ch-btn { margin: 0 !important; }
+
+.ch-btn.ch-curl,
+.ch-btn.ch-fapi {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  vertical-align: middle;
+  margin: 0;
+  padding: 2px 8px;
+  height: 22px;
+  min-height: 22px;
+  line-height: 1;
+  font-size: 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: none;
+}
+.ch-btn.ch-curl i,
+.ch-btn.ch-fapi i { margin-right: 0; font-size: 12px; line-height: 1; }
+
+/* dicas de diagnóstico na mesma linha, sem quebrar a altura da linha de log */
+.labelCollection .ch-hint { margin: 0; vertical-align: middle; }
+
+/* não esticar coluna da linha de log por causa dos nossos botões */
+.logItem .labelCollection { height: auto; }
+
+/* ============================================================
+   Tema dark da extensão (painel + site)
+   `CH.theme` aplica `html.ch-dark`; dark é padrão (`src/theme.js`).
+   ============================================================ */
+html.ch-dark #ch-panel {
+  --fg: #e1e5ea;
+  --mut: #9aa5b1;
+  --line: #434b55;
+  --bg2: #1a1e24;
+  --acc: #7cb7ff;
+  background: #111418;
+  color: var(--fg);
+  border-left-color: var(--line);
+  box-shadow: -4px 0 16px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+html.ch-dark #ch-panel .ch-title { color: var(--fg); }
+html.ch-dark #ch-panel .ch-head { border-bottom-color: var(--line); }
+
+html.ch-dark #ch-panel .ch-status { background: var(--bg2); border-color: var(--line); }
+html.ch-dark #ch-panel .ch-stname { color: var(--mut); }
+html.ch-dark #ch-panel .ch-pill { border: 1px solid transparent; }
+html.ch-dark #ch-panel .ch-t-ok { background: #14351f; color: #86efac; border-color: #1f5130; }
+html.ch-dark #ch-panel .ch-t-fail { background: #3a1518; color: #fca5a5; border-color: #5b2126; }
+html.ch-dark #ch-panel .ch-t-warn { background: #3b3410; color: #fde68a; border-color: #6b5a14; }
+html.ch-dark #ch-panel .ch-t-run { background: #16243b; color: #93c5fd; border-color: #213a5c; }
+html.ch-dark #ch-panel .ch-t-mute { background: #232930; color: #c3c9d1; border-color: #434b55; }
+
+html.ch-dark #ch-panel .ch-btn { background: #232930; color: #e1e5ea; border-color: #434b55; }
+html.ch-dark #ch-panel .ch-btn:hover { background: #2c343d; }
+html.ch-dark #ch-panel .ch-cont { background: #2563eb; border-color: #2563eb; color: #fff; }
+html.ch-dark #ch-panel .ch-cont:hover { background: #1d4ed8; }
+html.ch-dark #ch-panel .ch-browser-interaction { background: #2563eb; border-color: #2563eb; color: #fff; }
+html.ch-dark #ch-panel .ch-browser-interaction:hover { background: #1d4ed8; }
+html.ch-dark #ch-panel .ch-stop { background: #dc2626; border-color: #dc2626; color: #fff; }
+html.ch-dark #ch-panel .ch-stop:hover { background: #b91c1c; }
+html.ch-dark #ch-panel .ch-chip { background: #16243b; border-color: #213a5c; color: #93c5fd; }
+html.ch-dark #ch-panel .ch-chip:hover { background: #1c2f4d; }
+html.ch-dark #ch-panel .ch-idchip { color: #93c5fd; }
+html.ch-dark #ch-panel .ch-chip-fail { background: #3a1518; border-color: #5b2126; color: #fca5a5; }
+html.ch-dark #ch-panel .ch-chip-fail:hover { background: #451a1e; }
+html.ch-dark #ch-panel .ch-chip-warn { background: #3b3410; border-color: #6b5a14; color: #fde68a; }
+html.ch-dark #ch-panel .ch-chip-warn:hover { background: #473f14; }
+
+html.ch-dark #ch-panel .ch-switch .ch-track { background: #434b55; }
+html.ch-dark #ch-panel .ch-switch input:checked + .ch-track { background: var(--acc); }
+html.ch-dark #ch-panel .ch-switch .ch-track::after { background: #e1e5ea; }
+html.ch-dark #ch-panel .ch-switch input:focus-visible + .ch-track { outline-color: var(--acc); }
+html.ch-dark #ch-panel .ch-sw-label { color: var(--fg); }
+
+html.ch-dark #ch-panel .ch-tlbar { border-top-color: var(--line); }
+html.ch-dark #ch-panel .ch-search { background: #14181d; color: var(--fg); border-color: #434b55; }
+html.ch-dark #ch-panel .ch-search::placeholder { color: var(--mut); }
+html.ch-dark #ch-panel .ch-search:focus { border-color: var(--acc); outline-color: #213a5c; }
+html.ch-dark #ch-panel .ch-tlsum { color: var(--mut); }
+html.ch-dark #ch-panel .ch-timeline { background: transparent; }
+html.ch-dark #ch-panel .ch-trow:hover { background: #1a1e24; }
+html.ch-dark #ch-panel .ch-time, html.ch-dark #ch-panel .ch-mute .ch-msg, html.ch-dark #ch-panel .ch-mute .ch-ico { color: var(--mut); }
+html.ch-dark #ch-panel .ch-fail { background: #2a1518; border-left-color: #dc2626; }
+html.ch-dark #ch-panel .ch-warn { background: #2a2410; border-left-color: #f59e0b; }
+html.ch-dark #ch-panel .ch-h-passed { color: #86efac; }
+html.ch-dark #ch-panel .ch-h-failed { color: #fca5a5; }
+html.ch-dark #ch-panel .ch-h-warning { color: #fde68a; }
+html.ch-dark #ch-panel .ch-h-running { color: #93c5fd; }
+html.ch-dark #ch-panel .ch-h-pending { color: var(--mut); }
+html.ch-dark #ch-panel .ch-link:hover { background: #1a1e24; }
+
+html.ch-dark #ch-panel .ch-hist summary { color: var(--fg); }
+html.ch-dark #ch-panel .ch-hist-list { background: transparent; }
+html.ch-dark #ch-panel .ch-jwt { background: #14181d; border-color: #2b323b; }
+
+/* Repeat test + cronômetro real (tempo até a próxima verificação; útil em testes "sleep"). */
+#ch-panel .ch-repeat { width: 100%; margin: 0; padding: 7px 10px; border-color: #d0d5dd; background: #fff; color: #344054; font-size: 13px; }
+#ch-panel .ch-repeat:hover { background: #f2f4f7; }
+#ch-panel .ch-chrono { display: block; margin-top: 6px; font-size: 11px; color: var(--mut); font-variant-numeric: tabular-nums; }
+#ch-panel .ch-chrono[hidden] { display: none !important; }
+html.ch-dark #ch-panel .ch-repeat { background: #232930; color: #e1e5ea; border-color: #434b55; }
+html.ch-dark #ch-panel .ch-repeat:hover { background: #2c343d; }
+html.ch-dark #ch-panel .ch-chrono { color: var(--mut); }

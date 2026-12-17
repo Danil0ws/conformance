@@ -24,7 +24,8 @@
     onChange: (f) => (subs.push(f), f(on)),
   };
 
-  chrome.storage.local.get(KEY, (o) => apply(o[KEY]));
+  // Tema dark por padrão; só volta ao claro se o usuário tiver escolhido explicitamente.
+  chrome.storage.local.get(KEY, (o) => apply(o[KEY] ?? true));
   chrome.storage.onChanged.addListener((c, area) => area === "local" && c[KEY] && apply(c[KEY].newValue));
 
   // Páginas sem o painel (índice, plano, tokens): botão flutuante.

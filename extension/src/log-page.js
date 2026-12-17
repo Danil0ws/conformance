@@ -128,6 +128,13 @@
         host.append(copyBtn(t("fapiId"), () => ids.join("\n"), "hash", "ch-fapi"));
       }
     }
+    const hint = CH.diagnose(clean(itemMeta(it).message), itemState(it));
+    if (hint && !it.querySelector(".ch-hint")) {
+      const h = el("span", "ch-hint");
+      h.append(el("i", "bi bi-lightbulb"), doc.createTextNode(" " + t(`hint_${hint.id}_t`)));
+      h.title = t(`hint_${hint.id}_d`);
+      host.append(h);
+    }
   }
 
   // Blocos "More": abre/fecha direto pela classe do Bootstrap. A marca data-ch-expanded
@@ -145,6 +152,14 @@
     doc.querySelectorAll(".jwtHeader:not([data-ch-done])").forEach(decorateJwt);
     doc.querySelectorAll(".logItem").forEach(decorateItem);
     syncTimeline();
+    syncIds();
+  }
+
+  // Mesmo id repetido em várias respostas conta uma vez; vale a ordem da página.
+  function syncIds() {
+    if (!ui.ids) return;
+    const text = [...doc.querySelectorAll(".moreInfo")].map((n) => n.textContent).join("\n");
+    CH.panel.setIds(CH.extractResourceIds(text));
   }
 
   // ---------- linha do tempo ----------
@@ -182,16 +197,22 @@
     const steps = new Map();
     let cur = null;
     doc.querySelectorAll(".logItem").forEach((it) => {
-      if (it.classList.contains("startBlock")) steps.set(it, (cur = { ok: 0, fail: 0, warn: 0 }));
+      if (it.classList.contains("startBlock")) steps.set(it, (cur = { ok: 0, fail: 0, warn: 0, hint: null }));
       else if (cur) {
         const s = itemState(it);
         if (s in cur) cur[s]++;
+        if (!cur.hint) cur.hint = CH.diagnose(clean(itemMeta(it).message), s);
       }
     });
+    const stateOf = (c) => (c.fail ? "fail" : c.warn ? "warn" : c.ok ? "ok" : "mute");
+    const list = [...steps];
+    const marks = CH.markSteps(list.map(([it, c]) => ({ text: clean(itemMeta(it).message), state: stateOf(c) })));
+    let idx = 0;
     let added = false;
     const total = { ok: 0, fail: 0, warn: 0 };
     steps.forEach((c, it) => {
-      const state = c.fail ? "fail" : c.warn ? "warn" : c.ok ? "ok" : "mute";
+      const state = stateOf(c);
+      const mark = marks[idx++];
       if (state in total) total[state]++;
       let row = rows.get(it);
       if (!row) {
@@ -201,13 +222,20 @@
         row.dataset.i = String(rowSeq++);
         row.dataset.text = text;
         row.append(el("span", "ch-time", clean(time)), el("span", "ch-ico"), el("span", "ch-msg", text));
-        row.title = `${clean(time)} ${text}`;
+        row.dataset.base = `${clean(time)} ${text}`;
         row.addEventListener("click", () => jumpTo(it));
         rows.set(it, row);
         ui.tl.append(row);
         added = true;
       }
-      row.className = `ch-trow ch-${state}`;
+      row.className = `ch-trow ch-${state}${mark.root ? " ch-root" : ""}${mark.effect ? " ch-effect" : ""}`;
+      row.title = [row.dataset.base, mark.root && t("rootCause"), mark.effect && t("cleanupEffect"), c.hint && t(`hint_${c.hint.id}_d`)]
+        .filter(Boolean)
+        .join("\n");
+      if (c.hint) {
+        row.dataset.hint = c.hint.id;
+        if (!row.querySelector(".ch-hint-ico")) row.append(el("span", "ch-hint-ico", "💡"));
+      }
       row.dataset.state = state;
       row.querySelector(".ch-ico").textContent = ICON[state];
     });
@@ -264,6 +292,62 @@
   // ---------- painel ----------
   let autoHandler = () => {};
   const ui = {};
+  let chronoTimer = null;
+  let nextPollAt = null;
+
+  function formatDuration(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+  }
+
+  // Cronômetro baseado em tempo real (Date.now), não em sleep/contagem de setTimeout.
+  function updateChrono() {
+    if (!ui.chrono) return;
+    if (!nextPollAt) {
+      ui.chrono.hidden = true;
+      ui.chrono.textContent = "";
+      return;
+    }
+    ui.chrono.hidden = false;
+    ui.chrono.textContent = t("nextPollIn", formatDuration(nextPollAt - Date.now()));
+  }
+
+  function openExternal(url) {
+    try {
+      chrome.runtime.sendMessage({ type: "open", url });
+    } catch {
+      // extensão recarregada
+    }
+  }
+
+  // Botão próprio de "Browser Interaction".
+  // - QR Code (.qr[data-url]): abre só a URL para escanear/usar; NÃO clica em "Proceed with test"
+  //   nem chama /visit de novo depois do redirecionamento do QR (o módulo retornaria erro).
+  // - GET nativo (.visitBtn): aciona o botão nativo (abre + avisa /api/runner/browser/{id}/visit).
+  // - Browser API (.visitBrowserApiBtn): aciona o botão nativo.
+  // - #startBtn: inicia o teste.
+  function openBrowserInteraction() {
+    const d = root.document;
+    const qr = d.querySelector("#runningTestBrowser .qr[data-url], #runningTestBrowser .qr");
+    if (qr && qr.dataset && qr.dataset.url) {
+      openExternal(qr.dataset.url);
+      return;
+    }
+    const visit = d.querySelector("#runningTestBrowser .visitBtn");
+    if (visit) {
+      visit.click();
+      return;
+    }
+    const api = d.querySelector("#runningTestBrowser .visitBrowserApiBtn");
+    if (api) {
+      api.click();
+      return;
+    }
+    const start = d.querySelector("#startBtn.show");
+    if (start) start.click();
+  }
 
   function check(label, onChange) {
     const l = el("label", "ch-switch");
@@ -296,9 +380,15 @@
     ui.status = el("div", "ch-status");
     ui.stName = el("div", "ch-stname");
     ui.pill = el("span", "ch-pill ch-t-mute", t("starting"));
-    ui.status.append(ui.stName, ui.pill);
+    ui.chrono = el("span", "ch-chrono");
+    ui.chrono.hidden = true;
+    ui.chrono.title = t("chronoTimeBased");
+    ui.status.append(ui.stName, ui.pill, ui.chrono);
     ui.cont = button(t("continueNow"), null, "ch-cont");
     ui.cont.hidden = true;
+    ui.browserInteraction = button(t("browserInteraction"), openBrowserInteraction, "ch-cont ch-browser-interaction", "box-arrow-up-right");
+    ui.browserInteraction.hidden = true;
+    ui.browserInteraction.title = t("browserInteractionQrWarning");
 
     const nav = el("div", "ch-seg");
     nav.append(button(t("toEnd"), toBottom, "", "arrow-down"), button(t("toTop"), () => root.scrollTo({ top: 0 }), "", "arrow-up"));
@@ -321,20 +411,32 @@
     [lp, ui.proceed] = check(t("autoProceed"), (on) => chrome.storage.local.set({ "ch:autoProceed": on }));
     ui.stop = button(t("stopTest"), null, "ch-stop", "stop-fill");
     ui.stop.hidden = true;
+    ui.repeat = button(t("repeatTest"), null, "ch-repeat", "arrow-clockwise");
+    ui.repeat.hidden = true;
 
     ui.cpf = button("", () => copy(ui.cpf.dataset.v, ui.cpf, ui.cpf.dataset.label), "ch-chip", "person-badge");
     ui.cpf.hidden = true;
     ui.cfg = button(t("copyConfig"), () => copy(ui.cfg.dataset.json, ui.cfg, t("copyConfig")), "ch-chip", "braces");
     ui.cfg.hidden = true;
+    ui.cfgWarn = button("", () => copy(ui.cfgWarn.dataset.text, ui.cfgWarn, ui.cfgWarn.dataset.label), "ch-chip", "exclamation-triangle");
+    ui.cfgWarn.hidden = true;
+
+    ui.ids = {};
+    for (const k of CH.RESOURCE_IDS) {
+      ui.ids[k] = button("", () => copy(ui.ids[k].dataset.v, ui.ids[k], ui.ids[k].dataset.label), "ch-chip ch-idchip", "files");
+      ui.ids[k].hidden = true;
+    }
 
     ui.hist = el("details", "ch-hist");
     ui.histSum = el("summary", null, t("histNoPlan"));
     let lo;
     [lo, ui.only] = check(t("onlyFailMissing"), renderHistory);
     ui.histList = el("div", "ch-hist-list");
-    ui.hist.append(ui.histSum, lo, ui.histList);
+    ui.export = button(t("evidenceCopy"), null, "", "clipboard-check");
+    ui.export.hidden = true;
+    ui.hist.append(ui.histSum, lo, ui.export, ui.histList);
 
-    tools.append(ui.status, ui.cont, ui.stop, ui.cpf, ui.cfg, nav, blocks, l, la, lp, lo2, ui.hist);
+    tools.append(ui.status, ui.cont, ui.browserInteraction, ui.stop, ui.repeat, ui.cpf, ui.cfg, ui.cfgWarn, ...Object.values(ui.ids), nav, blocks, l, la, lp, lo2, ui.hist);
 
     const bar = el("div", "ch-tlbar");
     ui.search = el("input", "ch-search");
@@ -378,6 +480,63 @@
       ui.cfg.hidden = !cfg;
       if (cfg) ui.cfg.dataset.json = JSON.stringify(cfg, null, 2);
     },
+    // ids x-fapi-interaction-id das entradas em falha do log aberto, sem repetir
+    failedFapiIds() {
+      const ids = new Set();
+      doc.querySelectorAll(".logItem").forEach((it) => {
+        if (itemState(it) !== "fail") return;
+        const info = it.querySelector(".moreInfo");
+        CH.extractFapiIds((info && info.textContent) || "").forEach((id) => ids.add(id));
+      });
+      return [...ids];
+    },
+    // fn: () => Promise<string> (texto a copiar); o botão fica dentro do histórico
+    setExport(fn) {
+      ui.export.hidden = !fn;
+      ui.export.onclick = null;
+      if (!fn) return;
+      const label = t("evidenceCopy");
+      ui.export.onclick = async (ev) => {
+        ev.preventDefault();
+        let text;
+        try {
+          text = await fn();
+        } catch {
+          text = null;
+        }
+        if (text == null) {
+          bl(ui.export).textContent = t("failed");
+          setTimeout(() => (bl(ui.export).textContent = label), 1500);
+        } else copy(text, ui.export, label);
+      };
+    },
+    // issues de CH.checkBrowserConfig; vazio esconde o chip
+    setConfigIssues(issues) {
+      ui.cfgWarn.hidden = !issues.length;
+      if (!issues.length) return;
+      const text = issues.map((i) => `${i.path}: ${t(`cfg_${i.code.replace(/-/g, "_")}`)}`).join("\n");
+      const label = t("cfgIssues", issues.length);
+      ui.cfgWarn.dataset.text = text;
+      ui.cfgWarn.dataset.label = label;
+      ui.cfgWarn.title = text;
+      ui.cfgWarn.classList.toggle("ch-chip-fail", issues.some((i) => i.severity === "error"));
+      ui.cfgWarn.classList.toggle("ch-chip-warn", !issues.some((i) => i.severity === "error"));
+      bl(ui.cfgWarn).textContent = label;
+    },
+    // ids: { consentId: [...], ... } (do mais antigo ao mais novo); o chip copia o mais recente
+    setIds(ids) {
+      for (const k of CH.RESOURCE_IDS) {
+        const list = ids[k] || [];
+        const b = ui.ids[k];
+        b.hidden = !list.length;
+        if (!list.length) continue;
+        const v = list[list.length - 1];
+        b.dataset.v = v;
+        b.dataset.label = t("copyId", k, v);
+        b.title = list.join("\n");
+        bl(b).textContent = b.dataset.label;
+      }
+    },
     setAutoHandler: (fn) => (autoHandler = fn),
     setAuto: (on) => ui.auto && (ui.auto.checked = !!on),
     setHistory(h) {
@@ -389,10 +548,25 @@
       ui.stop.hidden = !fn;
       ui.stop.onclick = fn;
     },
+    // fn = repetir teste atual; null esconde
+    setRepeat(fn) {
+      ui.repeat.hidden = !fn;
+      ui.repeat.onclick = fn;
+    },
+    // próximo `tick` em epoch ms; null esconde. Cronômetro real, não sleep.
+    setNextPoll(at) {
+      nextPollAt = at || null;
+      if (nextPollAt && !chronoTimer) chronoTimer = setInterval(updateChrono, 250);
+      updateChrono();
+    },
     setContinue(fn) {
       ui.cont.hidden = !fn;
       ui.cont.onclick = fn;
     },
+    setBrowserInteraction(on) {
+      ui.browserInteraction.hidden = !on;
+    },
+    openBrowserInteraction,
   };
 
   // ---------- início ----------

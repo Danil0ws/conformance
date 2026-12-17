@@ -23,3 +23,21 @@ test("matchEntries ignora caixa e acentos", () => {
   assert.deepEqual(CH.matchEntries(e, "inexistente"), []);
   assert.deepEqual(CH.matchEntries(e, ""), []);
 });
+
+test("extractResourceIds: consentId, recurringConsentId e enrollmentId, únicos e em ordem", () => {
+  const body = `{"data":{"consentId":"urn:bank:A1","recurringConsentId":"urn:bank:R1","enrollmentId":"urn:bank:E1"}}
+    {"data":{"consentId":"urn:bank:A2"}} {"data":{"consentId":"urn:bank:A1"}}`;
+  assert.deepEqual(CH.extractResourceIds(body), {
+    consentId: ["urn:bank:A1", "urn:bank:A2"],
+    recurringConsentId: ["urn:bank:R1"],
+    enrollmentId: ["urn:bank:E1"],
+  });
+});
+
+test("extractResourceIds: JSON escapado, espaços e chaves parecidas", () => {
+  const r = CH.extractResourceIds(String.raw`{"request_body":"{\"data\":{\"consentId\": \"urn:x:1\"}}"} "xconsentId":"no" "recurringConsentId" : "urn:x:2"`);
+  assert.deepEqual(r.consentId, ["urn:x:1"]);
+  assert.deepEqual(r.recurringConsentId, ["urn:x:2"]);
+  assert.deepEqual(r.enrollmentId, []);
+  assert.deepEqual(CH.extractResourceIds(undefined), { consentId: [], recurringConsentId: [], enrollmentId: [] });
+});

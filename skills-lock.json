@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "open-finance-brasil": {
+      "commit": "df7cb81860b8575fa012dd90c9673008a13c0d6a",
+      "computedHash": "6c1ec4b662182e2c89c90f9aad0e6453e96250aae433af8050d77449111ff1d3",
+      "skillPath": "SKILL.md",
+      "source": "Danil0ws/open-finance-brasil",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

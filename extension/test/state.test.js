@@ -69,3 +69,17 @@ test("nextModule", () => {
   assert.equal(CH.nextModule(plan, { testName: "zzz", variant: {} }), null);
   assert.deepEqual(CH.nextModule(plan, { testName: "m2", variant: { a: "1" } }), { testModule: "m3", variant: null });
 });
+
+test("historyRows repassa ts e fapi (default [])", () => {
+  const plan = { modules: [{ testModule: "m1" }, { testModule: "m2" }, { testModule: "m3" }] };
+  const rec = {
+    [CH.infoKey(plan, { testName: "m1" })]: { logId: "L1", kind: "finished", result: "FAILED", ts: 5, fapi: ["x"] },
+    [CH.infoKey(plan, { testName: "m2" })]: { logId: "L2", kind: "finished", result: "PASSED" },
+  };
+  const { rows } = CH.historyRows(plan, rec);
+  assert.equal(rows[0].ts, 5);
+  assert.deepEqual(rows[0].fapi, ["x"]);
+  assert.deepEqual(rows[1].fapi, []);
+  assert.equal(rows[2].ts, undefined);
+  assert.deepEqual(rows[2].fapi, []);
+});

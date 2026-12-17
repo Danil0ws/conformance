@@ -50,6 +50,12 @@
   "continueNow": {
     "message": "Continue now"
   },
+  "browserInteraction": {
+    "message": "Browser Interaction"
+  },
+  "browserInteractionQrWarning": {
+    "message": "QR Code: if the 'Proceed with test' button is clicked after the QR code redirection, the module will return an error."
+  },
   "toEnd": {
     "message": "End"
   },
@@ -76,6 +82,21 @@
   },
   "stopTest": {
     "message": "Stop test"
+  },
+  "repeatTest": {
+    "message": "Repeat test"
+  },
+  "repeatStarting": {
+    "message": "Creating a clone of this test…"
+  },
+  "repeatFailed": {
+    "message": "Repeat test failed: $1"
+  },
+  "nextPollIn": {
+    "message": "Next check in $1"
+  },
+  "chronoTimeBased": {
+    "message": "Time-based countdown to the next check; keeps working during suite sleep (not a sleep call)."
   },
   "stopConfirm": {
     "message": "Stop this test? It will be marked as interrupted."
@@ -169,5 +190,89 @@
   },
   "rImage": {
     "message": "image required"
+  },
+  "hint_dcrLeftover_t": {
+    "message": "Leftover DCR client"
+  },
+  "hint_dcrLeftover_d": {
+    "message": "A client_id already exists for this software statement: an earlier DCR module's DELETE was refused. Check which module's DELETE failed, fix it and delete the client manually using the SoftwareStatementID."
+  },
+  "hint_stateMissing_t": {
+    "message": "Redirect lost the parameters"
+  },
+  "hint_stateMissing_d": {
+    "message": "The return from the authorization server lost its parameters because the browser had no FVP session. Log in to the FVP in the very browser that completes the journey (e.g. the phone's default browser) right before scanning the QR Code."
+  },
+  "hint_fragmentEmpty_t": {
+    "message": "Empty fragment: FVP login lost"
+  },
+  "hint_fragmentEmpty_d": {
+    "message": "The URL fragment (after #) never reaches the server; the gateway forced a login and dropped it. Log in to the FVP in the browser that completes the journey right before the test; the login lasts 10 minutes."
+  },
+  "hint_interruptedTest_t": {
+    "message": "Interrupted: see the first failure"
+  },
+  "hint_interruptedTest_d": {
+    "message": "Either FVP hit a blocking failure (look at the first failed step) or the test was stopped by hand. Use the x-fapi-interaction-id to trace the error at the holder."
+  },
+  "rootCause": {
+    "message": "Likely root cause"
+  },
+  "cleanupEffect": {
+    "message": "Probably a side effect of the first failure"
+  },
+  "evidenceCopy": {
+    "message": "Copy evidence"
+  },
+  "evidenceTitle": {
+    "message": "Conformance evidence"
+  },
+  "evidenceModule": {
+    "message": "Module"
+  },
+  "evidenceResult": {
+    "message": "Result"
+  },
+  "evidenceTime": {
+    "message": "Time (UTC)"
+  },
+  "evidenceFapi": {
+    "message": "fapi-id of failures"
+  },
+  "evidenceNone": {
+    "message": "—"
+  },
+  "cfgIssues": {
+    "message": "Config: $1 issue(s)"
+  },
+  "cfg_browser_not_array": {
+    "message": "\"browser\" must be a list of objects."
+  },
+  "cfg_entry_match": {
+    "message": "Each \"browser\" entry needs a string \"match\" (URL pattern)."
+  },
+  "cfg_entry_tasks": {
+    "message": "Each \"browser\" entry needs a \"tasks\" list."
+  },
+  "cfg_task_name": {
+    "message": "Each task needs a \"task\" name."
+  },
+  "cfg_command_shape": {
+    "message": "Commands must be lists like [\"click\", \"id\", \"x\"]."
+  },
+  "cfg_command_type": {
+    "message": "Unknown command type (known: text, click); undocumented ones may still work."
+  },
+  "cfg_command_selector": {
+    "message": "Selector must be one of id, name, xpath, css, class."
+  },
+  "cfg_text_value": {
+    "message": "A \"text\" command needs the text to type as 4th item."
+  },
+  "cfg_no_verify_task": {
+    "message": "The last task should have no \"commands\" (verification task); without it tests may fail at random."
+  },
+  "copyId": {
+    "message": "Copy $1  $2"
   }
 }
